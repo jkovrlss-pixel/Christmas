@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Navidad, mi amor! 🎄✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes festivas y tiernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            /* Fondo original con puntitos suaves encima */
+            background-color: #f5ebd6;
+            background-image:
+                radial-gradient(rgba(214, 162, 138, 0.38) 2px, transparent 2px),
+                url("https://i.postimg.cc/tJSv1Ls2/(Abrela).png");
+            background-size: 28px 28px, cover;
+            background-position: 0 0, center;
+            background-repeat: repeat, no-repeat;
+            background-attachment: scroll, fixed;
+            padding: 0;
+        }
+
+        .font-cute {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Canvas de lluvia navideña y confeti */
+        #rain-canvas, #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #rain-canvas { z-index: 3; }
+        #confetti-canvas { z-index: 50; }
+
+        /* Destellos suaves en el fondo */
+        .bg-sparkle {
+            position: fixed;
+            z-index: 2;
+            pointer-events: none;
+            user-select: none;
+            animation: twinkleFloat 4s ease-in-out infinite alternate;
+            opacity: 0.75;
+            filter: drop-shadow(0 2px 6px rgba(255, 200, 50, 0.45));
+        }
+        @keyframes twinkleFloat {
+            0% { transform: translateY(0) scale(0.9) rotate(-8deg); opacity: 0.5; }
+            100% { transform: translateY(-12px) scale(1.12) rotate(8deg); opacity: 0.95; }
+        }
+
+        /* Guirnalda de luces navideñas en la parte superior */
+        .lights-garland {
+            position: fixed;
+            top: 8px;
+            left: 16px;
+            right: 16px;
+            z-index: 25;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            pointer-events: none;
+            opacity: 0.4;
+            transition: opacity 0.6s ease, filter 0.6s ease;
+        }
+        .lights-garland::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            border-bottom: 2.5px solid #2b4c3b;
+            border-radius: 50%;
+        }
+        .lights-garland.bright {
+            opacity: 1;
+            filter: drop-shadow(0 0 8px rgba(255, 220, 120, 0.6));
+        }
+        .bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50% 50% 55% 55%;
+            margin-top: 7px;
+            position: relative;
+            animation: twinkleBulb 1.2s infinite alternate;
+        }
+        .lights-garland.bright .bulb {
+            animation-duration: 0.65s;
+            filter: brightness(1.25);
+        }
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #2b4c3b;
+            border-radius: 2px;
+        }
+        .bulb.red    { background: #ef4444; box-shadow: 0 0 14px #ef4444; animation-delay: 0s; }
+        .bulb.yellow { background: #facc15; box-shadow: 0 0 14px #facc15; animation-delay: 0.2s; }
+        .bulb.green  { background: #22c55e; box-shadow: 0 0 14px #22c55e; animation-delay: 0.4s; }
+        .bulb.blue   { background: #38bdf8; box-shadow: 0 0 14px #38bdf8; animation-delay: 0.6s; }
+        .bulb.pink   { background: #ec4899; box-shadow: 0 0 14px #ec4899; animation-delay: 0.8s; }
+
+        @keyframes twinkleBulb {
+            0% { transform: scale(0.92); filter: brightness(0.9); }
+            100% { transform: scale(1.12); filter: brightness(1.3); }
+        }
+
+        /* Personajes en las 4 esquinas: GRANDES e interactivos */
+        .esquina-btn {
+            position: fixed;
+            z-index: 15;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+            animation: floatCorner 3.8s ease-in-out infinite alternate;
+        }
+        .esquina-btn:hover {
+            transform: scale(1.09) rotate(-2deg) !important;
+            z-index: 22;
+        }
+        .esquina-btn:active {
+            transform: scale(0.94) !important;
+        }
+        .esquina-btn img {
+            width: clamp(120px, 16vw, 220px);
+            height: auto;
+            display: block;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22));
+        }
+
+        .patito   { top: 0px;    left: 0px; }
+        .muneco   { top: 0px;    right: 0px; }
+        .pompom   { bottom: 0px; left: 0px; }
+        .chayanne { bottom: 0px; right: 0px; }
+
+        @keyframes floatCorner {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        /* Escena central perfectamente centrada con flexbox */
+        .escena {
+            position: relative;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px 16px 84px 16px;
+            margin: 0 auto;
+        }
+
+        .caja-btn {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: giftPulse 2.1s ease-in-out infinite;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        .caja-btn:hover {
+            filter: drop-shadow(0 18px 28px rgba(185, 43, 39, 0.35));
+            transform: scale(1.04);
+        }
+        .caja-btn img {
+            width: min(360px, 78vw);
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        @keyframes giftPulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+        }
+
+        .caja-abierta-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            animation: popInBox 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .caja-abierta-wrap img {
+            width: min(440px, 88vw);
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+            filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.22));
+        }
+        @keyframes popInBox {
+            0% { opacity: 0; transform: scale(0.45) rotate(-4deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        /* Grinch saliendo en la esquina derecha */
+        .grinch-box {
+            position: fixed;
+            right: 16px;
+            bottom: 72px;
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transform: translateX(150%) scale(0.85);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+        .grinch-box.visible {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .grinch-box img.grinch {
+            width: clamp(120px, 16vw, 175px);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25));
+        }
+
+        .sobre-btn {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            animation: envelopeWiggle 1.8s ease-in-out infinite;
+            transition: transform 0.2s ease;
+        }
+        .sobre-btn:hover {
+            transform: scale(1.1);
+        }
+        .sobre-btn img {
+            width: clamp(105px, 14vw, 145px);
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.28));
+        }
+        @keyframes envelopeWiggle {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg) scale(1.06); }
+        }
+
+        /* Toast flotante para mensajes de personajes y deseos navideños */
+        .toast-msg {
+            position: fixed;
+            top: 42px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-18px);
+            z-index: 65;
+            background: #fffaf3;
+            color: #7c1818;
+            border: 2.5px solid #d62828;
+            padding: 10px 22px;
+            border-radius: 999px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            max-width: min(380px, 90vw);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Barra flotante inferior discreta */
+        .bottom-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: calc(100vw - 24px);
+        }
+
+        /* Modal de la tarjeta final */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 10, 10, 0.74);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 70;
+            padding: 16px;
+        }
+        .modal-card {
+            position: relative;
+            max-width: min(560px, 95vw);
+            max-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: popInBox 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .modal-card img {
+            max-width: 100%;
+            max-height: 86vh;
+            border-radius: 16px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+            border: 4px solid #fff8ee;
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas de lluvia navideña y confeti -->
+    <canvas id="rain-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Destellos decorativos suaves -->
+    <span class="bg-sparkle text-xl sm:text-2xl" style="top: 20%; left: 26%; animation-delay: 0s;">✨</span>
+    <span class="bg-sparkle text-lg sm:text-xl" style="top: 28%; right: 26%; animation-delay: 0.7s;">⭐</span>
+    <span class="bg-sparkle text-xl sm:text-2xl" style="bottom: 30%; left: 26%; animation-delay: 1.2s;">❄️</span>
+    <span class="bg-sparkle text-lg sm:text-xl" style="bottom: 26%; right: 26%; animation-delay: 0.4s;">✨</span>
+
+    <!-- Guirnalda de luces navideñas -->
+    <div id="lightsGarland" class="lights-garland" aria-hidden="true">
+        <div class="bulb red"></div>
+        <div class="bulb yellow"></div>
+        <div class="bulb green"></div>
+        <div class="bulb blue"></div>
+        <div class="bulb pink"></div>
+        <div class="bulb red"></div>
+        <div class="bulb yellow"></div>
+        <div class="bulb green"></div>
+        <div class="bulb blue"></div>
+        <div class="bulb pink"></div>
+        <div class="bulb red hidden sm:block"></div>
+        <div class="bulb yellow hidden sm:block"></div>
+        <div class="bulb green hidden sm:block"></div>
+        <div class="bulb blue hidden sm:block"></div>
+    </div>
+
+    <!-- Toast flotante para mensajes de personajes y deseos -->
+    <div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+
+    <!-- Audio fijo -->
+    <audio id="customAudio" loop preload="auto" src="./mem.mp3"></audio>
+
+    <!-- PERSONAJES EN LAS 4 ESQUINAS (GRANDES E INTERACTIVOS) -->
+    <button type="button" class="esquina-btn patito" id="btnPatito" aria-label="Patito navideño">
+        <img src="https://i.postimg.cc/440k4N08/patito.png" alt="Patito navideño">
+    </button>
+
+    <button type="button" class="esquina-btn muneco" id="btnMuneco" aria-label="Muñeco de nieve">
+        <img src="https://i.postimg.cc/t4WHMQBb/muneconieve.png" alt="Muñeco de nieve">
+    </button>
+
+    <button type="button" class="esquina-btn pompom" id="btnPompom" aria-label="Pompompurin árbol">
+        <img src="https://i.postimg.cc/nhBtPb3Z/pompom.png" alt="Pompompurin árbol">
+    </button>
+
+    <button type="button" class="esquina-btn chayanne" id="btnChayanne" aria-label="Santa Chayanne">
+        <img src="https://i.postimg.cc/CxqFpfL9/(chayanne).png" alt="Santa Chayanne">
+    </button>
+
+    <!-- ESCENA CENTRAL -->
+    <main class="escena">
+        <p class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#fff5eb]/95 border border-[#d6b296] shadow-sm text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#7c1f1f] mb-2">
+            🎄 PARA EL MEJOR NOVIO DEL WORLD ✨
+        </p>
+        <h1 id="mainTitle" class="font-cute text-4xl sm:text-5xl font-bold text-[#7c1818] tracking-wide mb-4 drop-shadow-sm">
+            ¡Ábrela!
+        </h1>
+
+        <!-- CAJA CERRADA -->
+        <button id="btnCaja" type="button" class="caja-btn" aria-label="Abrir caja">
+            <img src="https://i.postimg.cc/tRKxbBSf/(caja).png" alt="Caja cerrada">
+            <span class="mt-2 inline-block text-xs sm:text-sm font-bold text-[#7c1818] bg-white/90 px-4 py-1.5 rounded-full shadow-sm animate-pulse border border-[#d62828]/25">
+                Toca el regalo para abrirlo 🎁
+            </span>
+        </button>
+
+        <!-- CAJA ABIERTA -->
+        <div id="cajaAbierta" class="oculto caja-abierta-wrap">
+            <img src="https://i.postimg.cc/3RwV7PCf/(cajabierta).png" alt="Caja abierta">
+            <p class="mt-3 text-sm font-bold text-[#7c1818] bg-white/90 px-5 py-1.5 rounded-full inline-block shadow-sm border border-[#d62828]/20">
+                ¡Feliz Navidad, mi amor! ❤️✨
+            </p>
+        </div>
+    </main>
+
+    <!-- GRINCH + SOBRE (aparecen tras abrir la caja) -->
+    <aside id="grinchArea" class="grinch-box" aria-label="Sorpresa del Grinch">
+        <div class="relative bg-white text-[#166534] border-2 border-[#166534] px-3.5 py-1.5 rounded-2xl shadow-md font-cute font-bold text-xs sm:text-sm">
+            Hey tú, por aquí 👀
+            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r-2 border-b-2 border-[#166534] rotate-45"></span>
+        </div>
+        <img class="grinch" src="https://i.postimg.cc/g2SBsMWb/(grinch).png" alt="Grinch">
+        <button id="btnSobre" type="button" class="sobre-btn" aria-label="Abrir tarjeta">
+            <img src="https://i.postimg.cc/3NSfyPkF/(sobre).png" alt="Sobre navideño">
+        </button>
+    </aside>
+
+    <!-- BARRA FLOTANTE INFERIOR (SOLO DESEO NAVIDEÑO) -->
+    <nav class="bottom-dock" aria-label="Controles de deseos">
+        <button id="wishBtn" type="button" class="bg-[#fff5eb]/95 hover:bg-white border-2 border-[#d62828]/40 text-[#7c1818] rounded-full px-3.5 py-1.5 shadow-md text-xs font-bold flex items-center gap-1.5 hover:scale-105 active:scale-95 transition">
+            🎁 <span>Deseo navideño</span>
+        </button>
+    </nav>
+
+    <!-- MODAL DE LA TARJETA FINAL -->
+    <div id="modalTarjeta" class="modal oculto" role="dialog" aria-modal="true" aria-label="Tarjeta de Navidad">
+        <div class="modal-card">
+            <button id="btnCerrarTarjeta" type="button" aria-label="Cerrar tarjeta" class="absolute -top-3 -right-3 z-20 w-10 h-10 rounded-full bg-white text-[#b91c1c] font-bold text-2xl flex items-center justify-center shadow-lg border-2 border-[#b91c1c]/30 hover:scale-110 transition">
+                ×
+            </button>
+            <img src="https://i.postimg.cc/MHmdkX2f/(tarjeta).png" alt="Tarjeta de Navidad">
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================
+           1. CANVAS DE LLUVIA NAVIDEÑA Y CONFETI
+           ========================================================== */
+        const rainCanvas = document.getElementById("rain-canvas");
+        const rCtx = rainCanvas.getContext("2d");
+        const confettiCanvas = document.getElementById("confetti-canvas");
+        const cCtx = confettiCanvas.getContext("2d");
+
+        let rainItems = [];
+        let confetti = [];
+        let rainActive = false;
+
+        function resizeCanvases() {
+            rainCanvas.width = window.innerWidth;
+            rainCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvases);
+        resizeCanvases();
+
+        const rainSymbols = ["❄️", "🎄", "⭐", "🎁", "🍬", "✨"];
+
+        function initRain() {
+            rainItems = [];
+            const count = Math.min(52, Math.floor(window.innerWidth / 12) + 18);
+            for (let i = 0; i < count; i++) {
+                rainItems.push({
+                    x: Math.random() * rainCanvas.width,
+                    y: Math.random() * rainCanvas.height - rainCanvas.height,
+                    vy: Math.random() * 1.6 + 0.85,
+                    vx: Math.random() * 0.7 - 0.35,
+                    size: Math.random() * 10 + 14,
+                    symbol: rainSymbols[Math.floor(Math.random() * rainSymbols.length)],
+                    alpha: Math.random() * 0.55 + 0.42
+                });
+            }
+        }
+
+        function animateRain() {
+            rCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+            if (rainActive) {
+                for (const item of rainItems) {
+                    rCtx.save();
+                    rCtx.globalAlpha = item.alpha;
+                    rCtx.font = `${item.size}px serif`;
+                    rCtx.fillText(item.symbol, item.x, item.y);
+                    rCtx.restore();
+                    item.y += item.vy;
+                    item.x += item.vx;
+                    if (item.y > rainCanvas.height + 28) {
+                        item.y = -28;
+                        item.x = Math.random() * rainCanvas.width;
+                    }
+                }
+            }
+            requestAnimationFrame(animateRain);
+        }
+        animateRain();
+
+        const confettiColors = ["#b92b27", "#22a34a", "#facc15", "#ffffff", "#38bdf8", "#ec4899"];
+
+        function launchConfetti(originX, originY, amount = 90, symbols = null) {
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 10 + 3.5;
+                confetti.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 6,
+                    gravity: 0.25,
+                    size: Math.random() * 9 + 5,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    symbol: symbols ? symbols[Math.floor(Math.random() * symbols.length)] : null,
+                    rot: Math.random() * 360,
+                    rotSpeed: Math.random() * 12 - 6,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const p = confetti[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rot += p.rotSpeed;
+                p.alpha -= 0.009;
+                if (p.alpha <= 0) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+                cCtx.save();
+                cCtx.globalAlpha = p.alpha;
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                if (p.symbol) {
+                    cCtx.font = `${p.size * 1.9}px serif`;
+                    cCtx.textAlign = "center";
+                    cCtx.textBaseline = "middle";
+                    cCtx.fillText(p.symbol, 0, 0);
+                } else {
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+                }
+                cCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+
+        /* ==========================================================
+           2. TOAST FLOTANTE REUTILIZABLE
+           ========================================================== */
+        const toastMsg = document.getElementById("toastMsg");
+        let toastTimer = null;
+
+        function showToast(text, duration = 3000) {
+            if (!toastMsg) return;
+            toastMsg.textContent = text;
+            toastMsg.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastMsg.classList.remove("show");
+            }, duration);
+        }
+
+        /* ==========================================================
+           3. PERSONAJES INTERACTIVOS DE LAS 4 ESQUINAS
+           ========================================================== */
+        function bindCharacter(id, message, symbols, count = 24) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener("click", () => {
+                const rect = el.getBoundingClientRect();
+                launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, count, symbols);
+                showToast(message, 2800);
+            });
+        }
+
+        bindCharacter("btnPatito", "¡Cuack! Feliz Navidad ☕🎄", ["☕", "✨", "❤️"]);
+        bindCharacter("btnPompom", "¡Te quiero muchísimo! 💛✨", ["💛", "✨", "⭐", "🎄"]);
+        bindCharacter("btnMuneco", "¡Gracias por ser mi persona favorita! ☃️", ["☃️", "❄️", "✨"]);
+        bindCharacter("btnChayanne", "¡Aprobado por Chayanne: eres el mejor! 🎉", ["🎉", "🔥", "⭐"], 36);
+
+        /* ==========================================================
+           4. BOTÓN "DESEO NAVIDEÑO"
+           ========================================================== */
+        const deseos = [
+            "Vale por 1000 abrazos apretados 🤗❤️",
+            "Gracias por hacerme tan feliz cada día 💛✨",
+            "Eres mi lugar favorito en todo el mundo 🥰",
+            "Vale por besitos ilimitados hoy y siempre 💋✨"
+        ];
+        const wishBtn = document.getElementById("wishBtn");
+
+        if (wishBtn) {
+            wishBtn.addEventListener("click", () => {
+                const msg = deseos[Math.floor(Math.random() * deseos.length)];
+                showToast(msg, 3600);
+                launchConfetti(window.innerWidth / 2, window.innerHeight - 90, 22, ["🎁", "✨", "❤️"]);
+            });
+        }
+
+        /* ==========================================================
+           5. FLUJO PRINCIPAL: ABRIR CAJA -> AUDIO -> GRINCH -> TARJETA
+           ========================================================== */
+        const customAudio = document.getElementById("customAudio");
+        if (customAudio) customAudio.volume = 0.65;
+
+        const btnCaja = document.getElementById("btnCaja");
+        const cajaAbierta = document.getElementById("cajaAbierta");
+        const mainTitle = document.getElementById("mainTitle");
+        const lightsGarland = document.getElementById("lightsGarland");
+        const grinchArea = document.getElementById("grinchArea");
+        const btnChayanne = document.getElementById("btnChayanne");
+        const btnSobre = document.getElementById("btnSobre");
+        const modalTarjeta = document.getElementById("modalTarjeta");
+        const btnCerrarTarjeta = document.getElementById("btnCerrarTarjeta");
+
+        if (btnCaja) {
+            btnCaja.addEventListener("click", () => {
+                btnCaja.classList.add("oculto");
+                if (cajaAbierta) cajaAbierta.classList.remove("oculto");
+                if (mainTitle) mainTitle.textContent = "¡Feliz Navidad!";
+                if (lightsGarland) lightsGarland.classList.add("bright");
+                rainActive = true;
+                initRain();
+
+                if (customAudio) {
+                    customAudio.play().catch(() => {});
+                }
+
+                launchConfetti(window.innerWidth / 2, window.innerHeight / 2, 110, null);
+                launchConfetti(window.innerWidth / 2, window.innerHeight / 2, 24, ["🎄", "⭐", "❤️", "✨"]);
+
+                setTimeout(() => {
+                    if (btnChayanne) {
+                        btnChayanne.style.opacity = "0";
+                        btnChayanne.style.pointerEvents = "none";
+                    }
+                    if (grinchArea) grinchArea.classList.add("visible");
+                }, 900);
+            });
+        }
+
+        if (btnSobre && modalTarjeta) {
+            btnSobre.addEventListener("click", () => {
+                modalTarjeta.classList.remove("oculto");
+                launchConfetti(window.innerWidth / 2, window.innerHeight / 2, 55, ["❤️", "✨", "🎄"]);
+            });
+        }
+
+        if (btnCerrarTarjeta && modalTarjeta) {
+            btnCerrarTarjeta.addEventListener("click", () => {
+                modalTarjeta.classList.add("oculto");
+            });
+        }
+
+        if (modalTarjeta) {
+            modalTarjeta.addEventListener("click", (e) => {
+                if (e.target === modalTarjeta) {
+                    modalTarjeta.classList.add("oculto");
+                }
+            });
+        }
+    </script>
+</body>
+</html>
